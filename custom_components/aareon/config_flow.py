@@ -7,7 +7,7 @@ from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
-from . import DOMAIN
+from . import DOMAIN, history_store
 from .api import AareonClient, LoginError, PortalError, UnsupportedLogin, parse_portal
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -79,6 +79,11 @@ class AareonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data = {**entry.data, "password": user_input["password"]}
             error = await self._validate(data)
             if error is None:
+                store = history_store(self.hass, entry)
+                if cache := await store.async_load():
+                    cache.pop("last_attempt", None)
+                    cache.pop("last_success", None)
+                    await store.async_save(cache)
                 return self.async_update_reload_and_abort(entry, data=data)
             errors["base"] = error
         return self.async_show_form(

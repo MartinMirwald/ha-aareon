@@ -5,6 +5,8 @@ from homeassistant.const import UnitOfEnergy
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .statistics import statistic_id
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Discover contracts at startup and after each successful refresh."""
@@ -36,6 +38,7 @@ class AareonEnergySensor(CoordinatorEntity, SensorEntity):
         self._reference = reference
         self._key = key
         self._attr_unique_id = f"{entry.entry_id}_{reference}_{key}"
+        self._statistic_id = statistic_id(entry.entry_id, reference, key)
         label = "Heating" if key == "heating" else "Hot water"
         self._attr_name = f"Aareon {label} monthly consumption ({reference})"
 
@@ -49,4 +52,7 @@ class AareonEnergySensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return {"billing_month": self.coordinator.data.get(self._reference, {}).get("month")}
+        return {
+            "billing_month": self.coordinator.data.get(self._reference, {}).get("month"),
+            "monthly_statistic_id": self._statistic_id,
+        }

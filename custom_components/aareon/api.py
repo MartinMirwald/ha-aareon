@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import date, timedelta
+from datetime import date
 import hashlib
 from html.parser import HTMLParser
 import math
@@ -113,8 +113,8 @@ async def follow_required_action(browser, destination: URL, action_url: URL) -> 
     return destination
 
 
-def latest_values(payload: dict) -> dict:
-    """Read the latest month's heating and hot-water energy."""
+def monthly_values(payload: dict) -> dict:
+    """Read monthly heating and hot-water energy."""
     months: dict[str, dict] = {}
     groups = payload["results"]["consumptions"]
     for records in groups.values():
@@ -123,6 +123,8 @@ def latest_values(payload: dict) -> dict:
                 continue
             period = record.get("period", "")
             if not isinstance(period, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", period):
+                continue
+            if period.startswith("0000-"):
                 continue
             month = months.setdefault(period, {})
             service = SERVICES.get(record.get("service"))
@@ -137,10 +139,7 @@ def latest_values(payload: dict) -> dict:
                 if service in month and month[service] != amount:
                     raise PortalError("Conflicting monthly measurements")
                 month[service] = amount
-    if not months:
-        return {}
-    period = max(months)
-    return {"month": period, **months[period]}
+    return months
 
 
 class AareonClient:
@@ -284,7 +283,7 @@ class AareonClient:
         try:
             contracts = await self._get(CONTRACTS, params={"apply-crm-config-filter": "1"})
             end = date.today()
-            start = end - timedelta(days=366)
+            start = date(end.year - 2, end.month, 1)
             data = {}
             for contract in contracts:
                 if contract.get("type") not in ("L", "P"):
@@ -297,7 +296,7 @@ class AareonClient:
                     raise PortalError("Unsupported contract reference")
                 prefix = "/api/tenant/eed/v3/me/consumption"
                 sample = await self._get(f"{prefix}/from/{start}/to/{end}/contract/{quote(reference, safe='')}")
-                data[reference] = latest_values(sample)
+                data[reference] = monthly_values(sample)
             return data
         except (aiohttp.ClientError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as err:
             raise PortalError("Unexpected portal response") from err
