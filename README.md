@@ -7,7 +7,7 @@ A community integration that reads monthly heating and hot water consumption fro
 [![Open Aareon Tenant Portal in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=MartinMirwald&repository=ha-aareon&category=integration)
 
 1. Use the button to open the repository in Home Assistant Marketplace or HACS. Confirm adding it as a custom repository if prompted.
-2. Select the **v0.1.1** pre-release and install it. For manual installation, download the [release ZIP](https://github.com/MartinMirwald/ha-aareon/releases/tag/v0.1.1) and copy `custom_components/aareon` into your Home Assistant configuration directory under `custom_components`.
+2. Select the **v0.1.2** pre-release and install it. For manual installation, download the [release ZIP](https://github.com/MartinMirwald/ha-aareon/releases/tag/v0.1.2) and copy `custom_components/aareon` into your Home Assistant configuration directory under `custom_components`.
 3. Restart Home Assistant.
 
 Go to **Settings → Devices & services → Add integration** and select **Aareon Tenant Portal**. Enter your portal URL, email address, and password. You can use either the portal application URL or its Aareon sign-in URL.

@@ -29,8 +29,8 @@ class AareonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await client.fetch()
         except LoginError:
             return "invalid_auth"
-        except UnsupportedLogin:
-            return "unsupported_login"
+        except UnsupportedLogin as err:
+            return str(err)
         except PortalError:
             return "cannot_connect"
 
@@ -53,13 +53,18 @@ class AareonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
             errors["base"] = error
 
+        schema = vol.Schema({
+            vol.Required("portal"): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+            vol.Required("username"): TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL)),
+            vol.Required("password"): PASSWORD,
+        })
+        if user_input is not None:
+            schema = self.add_suggested_values_to_schema(
+                schema, {key: user_input[key] for key in ("portal", "username")}
+            )
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({
-                vol.Required("portal"): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
-                vol.Required("username"): TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL)),
-                vol.Required("password"): PASSWORD,
-            }),
+            data_schema=schema,
             errors=errors,
         )
 

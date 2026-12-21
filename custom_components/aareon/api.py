@@ -75,6 +75,29 @@ def parse_portal(value: str) -> URL:
     return url.with_query(None).with_fragment(None)
 
 
+def authorization_code(destination: URL, callback: URL, state: str) -> str:
+    """Validate Keycloak's callback before using the authorization code."""
+    if (
+        not destination.is_absolute()
+        or destination.origin() != callback.origin()
+        or destination.user is not None
+    ):
+        raise UnsupportedLogin("login_other_host")
+    if destination.path.rstrip("/") != callback.path.rstrip("/"):
+        if "/login-actions/required-action" in destination.path:
+            raise UnsupportedLogin("login_required_action")
+        raise UnsupportedLogin("login_separate_page")
+
+    result = parse_qs(destination.fragment) if destination.fragment else destination.query
+    if destination.fragment:
+        states, codes = result.get("state", []), result.get("code", [])
+    else:
+        states, codes = result.getall("state", []), result.getall("code", [])
+    if states != [state] or len(codes) != 1 or not codes[0]:
+        raise UnsupportedLogin("login_missing_code")
+    return codes[0]
+
+
 def latest_values(payload: dict) -> dict:
     """Read the latest month's heating and hot-water energy."""
     months: dict[str, dict] = {}
@@ -135,10 +158,10 @@ class AareonClient:
         realm = info["realm"]
         client_id = info["client-id"]
         if not isinstance(realm, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", realm):
-            raise UnsupportedLogin("Unsupported realm")
+            raise UnsupportedLogin("login_no_form")
         auth_base = URL(info.get("base-url") or str(self.origin))
         if auth_base.scheme != "https" or auth_base.origin() != self.origin or auth_base.user is not None:
-            raise UnsupportedLogin("Login uses a different origin")
+            raise UnsupportedLogin("login_other_host")
         endpoint = auth_base / "realms" / realm / "protocol" / "openid-connect"
         token_url = endpoint / "token"
         verifier = secrets.token_urlsafe(64)
@@ -162,38 +185,39 @@ class AareonClient:
         async with aiohttp.ClientSession(timeout=TIMEOUT) as browser:
             async with browser.get(authorize, allow_redirects=False) as response:
                 if response.status != 200:
-                    raise UnsupportedLogin("Interactive login required")
+                    raise UnsupportedLogin("login_no_form")
                 html = await response.text()
             form = PasswordForm(html)
             if not form.action:
-                raise UnsupportedLogin("Password form unavailable")
+                raise UnsupportedLogin("login_no_form")
             action = authorize.join(URL(form.action))
             expected_path = f"{auth_base.path.rstrip('/')}/realms/{realm}/login-actions/authenticate"
             if (
                 not action.is_absolute() or action.origin() != self.origin
                 or action.user is not None or action.path != expected_path
             ):
-                raise UnsupportedLogin("Unexpected login form destination")
+                raise UnsupportedLogin("login_form_destination")
 
             fields = {**form.fields, "username": self.username, "password": self.password}
-            async with browser.post(action, data=fields, allow_redirects=False) as response:
+            async with browser.post(
+                action,
+                data=fields,
+                headers={"Origin": str(self.origin), "Referer": str(authorize)},
+                allow_redirects=False,
+            ) as response:
                 if response.status not in (302, 303):
                     if PasswordForm(await response.text()).found:
                         raise LoginError("Login rejected")
-                    raise UnsupportedLogin("Additional login step required")
+                    raise UnsupportedLogin("login_incomplete")
                 destination = action.join(URL(response.headers.get("Location", "")))
 
-            if destination.with_query(None).with_fragment(None) != callback:
-                raise UnsupportedLogin("Additional login step required")
-            result = parse_qs(destination.fragment)
-            if result.get("state") != [state] or len(result.get("code", [])) != 1:
-                raise LoginError("Invalid authorization response")
+            code = authorization_code(destination, callback, state)
             tokens = await self._json(
                 "POST", token_url, session=browser, token=True, data={
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "redirect_uri": str(callback),
-                    "code": result["code"][0],
+                    "code": code,
                     "code_verifier": verifier,
                 }
             )
