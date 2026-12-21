@@ -21,7 +21,7 @@
       "invalid_auth": "Sign-in was rejected. Check your email and password.",
       "cannot_connect": "Consumption data could not be retrieved.",
       "login_other_host": "The portal redirected sign-in to a different host.",
-      "login_required_action": "The account has a pending action in the Aareon portal.",
+      "login_required_action": "Sign in directly to your Aareon portal and complete the action it shows, then try again here.",
       "login_separate_page": "The portal redirected to a separate sign-in page.",
       "login_missing_code": "The portal returned without a valid sign-in code.",
       "login_no_form": "The portal did not show the standard password form.",

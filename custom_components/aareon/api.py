@@ -98,6 +98,21 @@ def authorization_code(destination: URL, callback: URL, state: str) -> str:
     return codes[0]
 
 
+async def follow_required_action(browser, destination: URL, action_url: URL) -> URL:
+    """Follow Keycloak's continuation, stopping if it presents a page."""
+    for _ in range(5):
+        if destination.with_query(None).with_fragment(None) != action_url:
+            return destination
+        async with browser.get(destination, allow_redirects=False) as response:
+            location = response.headers.get("Location")
+            if response.status not in (302, 303) or not location:
+                raise UnsupportedLogin("login_required_action")
+            destination = destination.join(URL(location))
+    if destination.with_query(None).with_fragment(None) == action_url:
+        raise UnsupportedLogin("login_required_action")
+    return destination
+
+
 def latest_values(payload: dict) -> dict:
     """Read the latest month's heating and hot-water energy."""
     months: dict[str, dict] = {}
@@ -211,6 +226,10 @@ class AareonClient:
                     raise UnsupportedLogin("login_incomplete")
                 destination = action.join(URL(response.headers.get("Location", "")))
 
+            continuation = action.with_path(
+                f"{auth_base.path.rstrip('/')}/realms/{realm}/login-actions/required-action"
+            )
+            destination = await follow_required_action(browser, destination, continuation)
             code = authorization_code(destination, callback, state)
             tokens = await self._json(
                 "POST", token_url, session=browser, token=True, data={
