@@ -1,16 +1,22 @@
 {
+  "domain": "aareon",
+  "name": "Aareon Tenant Portal",
   "after_dependencies": [
     "recorder"
+  ],
+  "categories": [
+    "energy.meters_monitoring"
   ],
   "codeowners": [
     "@MartinMirwald"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/MartinMirwald/ha-aareon",
-  "domain": "aareon",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/MartinMirwald/ha-aareon/issues",
-  "name": "Aareon Tenant Portal",
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
