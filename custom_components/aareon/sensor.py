@@ -36,8 +36,8 @@ class AareonEnergySensor(CoordinatorEntity, SensorEntity):
         self._reference = reference
         self._key = key
         self._attr_unique_id = f"{entry.entry_id}_{reference}_{key}"
-        label = "Heizung" if key == "heating" else "Warmwasser"
-        self._attr_name = f"Aareon {label} Monatsverbrauch ({reference})"
+        label = "Heating" if key == "heating" else "Hot water"
+        self._attr_name = f"Aareon {label} monthly consumption ({reference})"
 
     @property
     def available(self):

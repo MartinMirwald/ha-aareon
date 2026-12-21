@@ -1,20 +1,25 @@
-# Aareon Mieterportal für Home Assistant
+# Aareon Tenant Portal for Home Assistant
 
-Diese Community-Integration ruft monatliche Verbrauchswerte aus Aareon-CRM-Mieterportalen ab. Je aktivem Vertrag gibt es Sensoren für **Heizung** und **Warmwasser** in kWh. Das Attribut `billing_month` zeigt den Abrechnungsmonat im Format `JJJJ-MM`.
+A community integration that reads monthly heating and hot water consumption from Aareon CRM tenant portals. Each active contract has two sensors in kWh. The `billing_month` sensor attribute gives the billing month in `YYYY-MM` format.
 
 ## Installation
 
-- **HACS** → **Integrationen** → Menü **Benutzerdefinierte Repositories**. Füge `https://github.com/MartinMirwald/ha-aareon` als **Integration** hinzu und installiere **Aareon Mieterportal**.
-- **Manuell** kannst du den Ordner `custom_components/aareon` in den gleichnamigen Ordner deiner Home-Assistant-Konfiguration kopieren.
+[![Open Aareon Tenant Portal in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=MartinMirwald&repository=ha-aareon&category=integration)
 
-Starte Home Assistant neu. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **Aareon Mieterportal**. Gib deinen Portal-Link, deine E-Mail-Adresse und dein Passwort ein. Du kannst einen App-Link oder den Aareon-Anmeldelink des Portals verwenden.
+1. Use the button to open the repository in Home Assistant Marketplace or HACS. Confirm adding it as a custom repository if prompted.
+2. Select the **v0.1.1** pre-release and install it. For manual installation, download the [release ZIP](https://github.com/MartinMirwald/ha-aareon/releases/tag/v0.1.1) and copy `custom_components/aareon` into your Home Assistant configuration directory under `custom_components`.
+3. Restart Home Assistant.
 
-Home Assistant ruft die Daten bei der Einrichtung und anschließend alle sechs Stunden ab. Läuft die Sitzung ab, erneuert die Integration sie automatisch. Bei einem geänderten Passwort fordert Home Assistant zur erneuten Anmeldung auf.
+Go to **Settings → Devices & services → Add integration** and select **Aareon Tenant Portal**. Enter your portal URL, email address, and password. You can use either the portal application URL or its Aareon sign-in URL.
 
-## Kompatibilität und Daten
+Home Assistant fetches consumption during setup and every six hours afterward. The integration renews the session automatically. If your password changes, Home Assistant prompts you to sign in again.
 
-Unterstützt werden Aareon-CRM-Portale mit Standard-Keycloak-Anmeldung auf derselben Domain und der EED-Verbrauchsansicht. Externe Anmeldedienste und mehrstufige Login-Verfahren sind derzeit nicht unterstützt. Fehlende kWh-Werte erscheinen als unbekannt. Monatswerte sind einzelne Abrechnungswerte und werden deshalb im Energie-Dashboard nicht als fortlaufender Zähler angeboten.
+## Compatibility and data
 
-Home Assistant speichert die Portal-Zugangsdaten in seinem lokalen Konfigurationseintrag. Die Integration sendet sie ausschließlich per HTTPS an das konfigurierte Portal. Schütze deine Home-Assistant-Konfiguration und ihre Backups.
+The integration supports Aareon CRM portals that use a same-domain Keycloak password form and provide monthly consumption through the EED service. External identity providers and multi-step sign-in are currently unsupported.
 
-Version 0.1.0 ist ein Vorabstand. Der vollständige Test mit einem angemeldeten Konto in Home Assistant steht noch aus.
+Missing kWh readings appear as unknown. Each value covers a single billing month, so these sensors are unavailable as cumulative meters in the Energy dashboard.
+
+Home Assistant stores your portal credentials in its local configuration. The integration sends them over HTTPS only to the configured portal. Keep your Home Assistant configuration and backups private.
+
+This is a pre-release. The portal sign-in form has been checked live. A full test with a real account in Home Assistant is pending.
