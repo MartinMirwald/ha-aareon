@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aareon Mieterportal verbinden",
+        "data": {"portal": "Portal-Link", "username": "E-Mail-Adresse", "password": "Passwort"}
+      },
+      "reauth_confirm": {
+        "title": "Aareon-Anmeldung erneuern",
+        "data": {"password": "Passwort"}
+      }
+    },
+    "error": {
+      "invalid_portal": "Gib einen gültigen HTTPS-Link zu deinem Aareon-Portal ein.",
+      "invalid_auth": "Die Anmeldung wurde abgelehnt. Prüfe E-Mail-Adresse und Passwort.",
+      "unsupported_login": "Das Portal erfordert einen zusätzlichen oder abweichenden Anmeldeschritt.",
+      "cannot_connect": "Die Verbrauchsdaten konnten nicht abgerufen werden."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Die Anmeldung wurde erneuert."
+    }
+  }
+}

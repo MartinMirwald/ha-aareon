@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Aareon tenant portal",
+        "data": {"portal": "Portal URL", "username": "Email address", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Renew Aareon sign-in",
+        "data": {"password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_portal": "Enter a valid HTTPS link to your Aareon portal.",
+      "invalid_auth": "Sign-in was rejected. Check your email and password.",
+      "unsupported_login": "This portal requires an additional or different sign-in step.",
+      "cannot_connect": "Consumption data could not be retrieved."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Sign-in was renewed."
+    }
+  }
+}

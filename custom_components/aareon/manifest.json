@@ -1,0 +1,11 @@
+{
+  "domain": "aareon",
+  "name": "Aareon Mieterportal",
+  "codeowners": ["@MartinMirwald"],
+  "config_flow": true,
+  "documentation": "https://github.com/MartinMirwald/ha-aareon",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/MartinMirwald/ha-aareon/issues",
+  "version": "0.1.0"
+}
